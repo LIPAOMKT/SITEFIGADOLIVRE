@@ -34,6 +34,8 @@ section{padding:56px 0}
 .btn:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--leaf);outline-offset:3px}
 .btn.small{padding:10px 18px;font-size:1rem}
 .top{background:#f77f00;color:#fff;font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(.82rem,3.5vw,1.2rem);line-height:1.35;text-align:center;padding:14px 16px}
+.tmr{display:inline-block;margin-left:10px;padding:2px 10px;border-radius:99px;background:rgba(0,0,0,.18);font-size:.8em;font-weight:700;letter-spacing:.03em;white-space:nowrap;opacity:.95}
+.tmr b{font-variant-numeric:tabular-nums;font-weight:800}
 header.bar{border-bottom:1px solid var(--line)}
 header.bar .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:14px;padding-bottom:14px;gap:12px}
 .brand{font-family:var(--serif);font-weight:700;font-size:1.2rem}
@@ -236,7 +238,7 @@ details summary::after{position:absolute;right:0;top:14px;float:none}
 </head>
 <body>
 
-<div class="top"><span aria-hidden="true">⚡</span> Oferta especial disponível apenas hoje <span id="hoje"></span></div>
+<div class="top"><span aria-hidden="true">⚡</span> Oferta especial disponível apenas hoje <span id="hoje"></span> <span class="tmr">Termina em <b id="cnt" role="timer">--:--:--</b></span></div>
 
 <main>
 
@@ -427,18 +429,35 @@ details summary::after{position:absolute;right:0;top:14px;float:none}
   var el=document.getElementById('hoje');
   function atualizar(){
     try{
-      var d=new Intl.DateTimeFormat('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date());
+      var d=new Intl.DateTimeFormat('pt-PT',{timeZone:'Europe/Lisbon',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date());
       el.textContent=d;
     }catch(e){}
   }
   atualizar();
   setInterval(atualizar,60000);
 })();
+// Contagem decrescente até à meia-noite (hora de Portugal), reinicia todos os dias
+(function(){
+  var c=document.getElementById('cnt'); if(!c) return;
+  var fmt;
+  try{fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});}catch(e){return;}
+  function p(n){return n<10?'0'+n:''+n;}
+  function tick(){
+    var h=0,m=0,s=0;
+    fmt.formatToParts(new Date()).forEach(function(x){
+      if(x.type==='hour')h=+x.value; else if(x.type==='minute')m=+x.value; else if(x.type==='second')s=+x.value;
+    });
+    var r=86400-(h*3600+m*60+s);
+    c.textContent=p(Math.floor(r/3600))+':'+p(Math.floor(r%3600/60))+':'+p(r%60);
+  }
+  tick(); setInterval(tick,1000);
+})();
 </script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1890941688997341&amp;ev=PageView&amp;noscript=1" alt=""></noscript>
 <script>
 // Meta Pixel: carrega sempre, sem depender de consentimento
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init','1816762136406521');
+fbq('init','1890941688997341');
 fbq('track','PageView');
 // InitiateCheckout: dispara ao clicar em qualquer botão que leva ao checkout da Hotmart
 document.addEventListener('click',function(e){
